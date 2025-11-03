@@ -1,0 +1,272 @@
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "id": "3ed25332-6a15-468e-98f6-79865e6594ed",
+   "metadata": {},
+   "source": [
+    "# USER REGISTRATION AND LOGIN SYSTEM"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "id": "a45f04c6-c67f-4385-a24c-129110355ac3",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "\n",
+      "Menu:\n",
+      "1. Register\n",
+      "2. Login\n",
+      "3. Exit\n"
+     ]
+    },
+    {
+     "name": "stdin",
+     "output_type": "stream",
+     "text": [
+      "Select an option (1/2/3):  1\n",
+      "Enter a new username:  sadika\n",
+      "Enter a new password:  Sadika23#@\n"
+     ]
+    },
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "❌ Username already exists.\n",
+      "\n",
+      "Menu:\n",
+      "1. Register\n",
+      "2. Login\n",
+      "3. Exit\n"
+     ]
+    },
+    {
+     "name": "stdin",
+     "output_type": "stream",
+     "text": [
+      "Select an option (1/2/3):  1\n",
+      "Enter a new username:  khalid\n",
+      "Enter a new password:  Khalid234#@\n"
+     ]
+    },
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "✅ Registration Successful!\n",
+      "\n",
+      "Menu:\n",
+      "1. Register\n",
+      "2. Login\n",
+      "3. Exit\n"
+     ]
+    },
+    {
+     "name": "stdin",
+     "output_type": "stream",
+     "text": [
+      "Select an option (1/2/3):  khalid\n"
+     ]
+    },
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "❌ Invalid option. Please try again.\n",
+      "\n",
+      "Menu:\n",
+      "1. Register\n",
+      "2. Login\n",
+      "3. Exit\n"
+     ]
+    },
+    {
+     "name": "stdin",
+     "output_type": "stream",
+     "text": [
+      "Select an option (1/2/3):  2\n",
+      "Enter your username:  khalid\n",
+      "Enter your password:  Khlaid234#@\n"
+     ]
+    },
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "❌ Invalid credentials.\n",
+      "\n",
+      "Menu:\n",
+      "1. Register\n",
+      "2. Login\n",
+      "3. Exit\n"
+     ]
+    },
+    {
+     "name": "stdin",
+     "output_type": "stream",
+     "text": [
+      "Select an option (1/2/3):  2\n",
+      "Enter your username:  khalid\n",
+      "Enter your password:  Khalid234#@\n"
+     ]
+    },
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "✅ Login Successful!\n",
+      "\n",
+      "Menu:\n",
+      "1. Register\n",
+      "2. Login\n",
+      "3. Exit\n"
+     ]
+    },
+    {
+     "name": "stdin",
+     "output_type": "stream",
+     "text": [
+      "Select an option (1/2/3):  3\n"
+     ]
+    },
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "👋 Goodbye!\n"
+     ]
+    }
+   ],
+   "source": [
+    "import re\n",
+    "import hashlib\n",
+    "\n",
+    "# CLASS DEFINITION\n",
+    "class User:\n",
+    "# password hashing protect the user password.\n",
+    "    def hash_password(password):\n",
+    "        return hashlib.sha256(password.encode()).hexdigest()\n",
+    "# password strenght checker using this 5 rules\n",
+    "    def is_strong_password(password):\n",
+    "        return (len(password) >= 8 and\n",
+    "                re.search(r\"[A-Z]\", password) and\n",
+    "                re.search(r\"[a-z]\", password) and\n",
+    "                re.search(r\"\\d\", password) and\n",
+    "                re.search(r\"[!@#$%^&*]\", password))\n",
+    "# if any of these are missing , the password is considered weak\n",
+    "    \n",
+    "# REGISTER NEW USER    \n",
+    "    def register_user():\n",
+    "        username = input(\"Enter a new username: \")\n",
+    "        password = input(\"Enter a new password: \")\n",
+    "# Asks the user to enter a USERNAME and PASSWORD\n",
+    "        \n",
+    "# Checks password strength:        \n",
+    "        if not User.is_strong_password(password):\n",
+    "            print(\"❌ Password too weak! Use at least 8 characters with uppercase, lowercase, digit, and special character.\")\n",
+    "            return\n",
+    "# then it opens user.txt to see if the username already exists\n",
+    "        try:\n",
+    "            with open(\"users.txt\", \"r\") as file:\n",
+    "                for line in file:\n",
+    "                    if \":\" not in line:\n",
+    "                        continue\n",
+    "                    if line.split(\":\")[0].strip() == username:\n",
+    "                        print(\"❌ Username already exists.\")\n",
+    "                        return\n",
+    "        except FileNotFoundError:\n",
+    "            pass  # File doesn't exist yet\n",
+    "\n",
+    "        with open(\"users.txt\", \"a\") as file:\n",
+    "            file.write(f\"{username}:{User.hash_password(password)}\\n\")\n",
+    "            print(\"✅ Registration Successful!\")\n",
+    "\n",
+    "# LOG IN     \n",
+    "    def login_user():\n",
+    "        username = input(\"Enter your username: \")\n",
+    "        password = input(\"Enter your password: \")\n",
+    "        hashed_input = User.hash_password(password)\n",
+    "# Asks the user for credentials\n",
+    "        \n",
+    "# opens the file and checks each line         \n",
+    "        try:\n",
+    "            with open(\"users.txt\", \"r\") as file:\n",
+    "                for line in file:\n",
+    "                    if \":\" not in line:\n",
+    "                        continue\n",
+    "                    parts = line.strip().split(\":\")\n",
+    "                    if len(parts) != 2:\n",
+    "                        continue                        \n",
+    "                    stored_user, stored_pass = parts\n",
+    "# if username and password match, it logs in successfully\n",
+    "                    if stored_user == username and stored_pass == hashed_input:\n",
+    "                        print(\"✅ Login Successful!\")\n",
+    "                        return\n",
+    "        except FileNotFoundError:\n",
+    "            pass\n",
+    "\n",
+    "        print(\"❌ Invalid credentials.\")\n",
+    "# otherwise, it says invalid credentials\n",
+    "    \n",
+    "# SYSTEM MENU\n",
+    "    def main():\n",
+    "# A loop that keeps showing the menu until the user exists\n",
+    "        while True:\n",
+    "            print(\"\\nMenu:\")\n",
+    "            print(\"1. Register\")\n",
+    "            print(\"2. Login\")\n",
+    "            print(\"3. Exit\")\n",
+    "            choice = input(\"Select an option (1/2/3): \").strip()\n",
+    "\n",
+    "            if choice == \"1\":\n",
+    "                User.register_user()\n",
+    "            elif choice == \"2\":\n",
+    "                User.login_user()\n",
+    "            elif choice == \"3\":\n",
+    "                print(\"👋 Goodbye!\")\n",
+    "                break\n",
+    "            else:\n",
+    "                print(\"❌ Invalid option. Please try again.\")\n",
+    "# ENTRY POINT\n",
+    "if __name__ == \"__main__\":\n",
+    "    User.main()\n",
+    "# This makes sure the program runs when you start the file directly\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "dc5951b0-3f15-4951-add9-c9fd4ae955da",
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3 (ipykernel)",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.12.7"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
